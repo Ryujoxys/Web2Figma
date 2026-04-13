@@ -6,7 +6,13 @@
   "permissions": ["activeTab", "scripting", "storage"],
   "host_permissions": ["<all_urls>"],
   "action": {
-    "default_popup": "popup.html"
+    "default_popup": "popup.html",
+    "default_icon": "icons/figma.png"
+  },
+  "icons": {
+    "16": "icons/figma.png",
+    "48": "icons/figma.png",
+    "128": "icons/figma.png"
   },
   "web_accessible_resources": [{
     "resources": ["vendor/capture.js"],

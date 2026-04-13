@@ -11,6 +11,12 @@
 
 ---
 
+<div align="center">
+  <img src="png4readme.png" alt="Web2Figma 预览" width="600">
+</div>
+
+---
+
 ## 简介
 
 Web2Figma 是一款 Chrome 浏览器扩展，能够将任意网页瞬间捕获并转化为 Figma 可编辑的设计数据。无需手动截图、无需重新排版 —— 点击一次，直接粘贴到 Figma 中即可获得完整的可编辑设计稿。
