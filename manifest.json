@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Web2Figma",
+  "version": "1.4.0",
+  "description": "捕获网页为 Figma 设计数据，自动复制到剪贴板",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["<all_urls>"],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "web_accessible_resources": [{
+    "resources": ["vendor/capture.js"],
+    "matches": ["<all_urls>"]
+  }]
+}

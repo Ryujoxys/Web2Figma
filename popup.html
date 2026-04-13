@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 300px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    padding: 20px;
+    background: #1e1e2e;
+    color: #e0e0e0;
+  }
+  h1 { font-size: 15px; font-weight: 600; margin-bottom: 16px; color: #fff; }
+  .status {
+    font-size: 13px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    background: #16213e;
+    color: #888;
+    line-height: 1.5;
+  }
+  .status.capturing { color: #f39c12; }
+  .status.done { color: #2ecc71; }
+  .status.error { color: #e74c3c; }
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    background: #e94560;
+    color: #fff;
+    transition: opacity 0.2s;
+  }
+  .btn:hover { opacity: 0.85; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .option { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #aaa; margin-bottom: 12px; cursor: pointer; }
+  .option input { accent-color: #e94560; }
+  .info { font-size: 11px; color: #555; margin-top: 12px; text-align: center; }
+</style>
+</head>
+<body>
+  <h1>Web2Figma</h1>
+  <div id="status" class="status">点击按钮捕获当前页面到剪贴板</div>
+  <label class="option"><input type="checkbox" id="downloadImages" checked>下载图片（关闭可加速）</label>
+  <button id="captureBtn" class="btn">捕获页面</button>
+  <div class="info">捕获后自动复制到剪贴板，可直接粘贴到 Figma</div>
+  <script src="popup.js"></script>
+</body>
+</html>
