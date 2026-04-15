@@ -12,16 +12,19 @@ console.log(
 );
 const statusEl = document.getElementById('status');
 const downloadImagesEl = document.getElementById('downloadImages');
+const fontOverrideEl = document.getElementById('fontOverride');
 
-// #6 - Persist checkbox state
+// Persist checkbox state
 if (chrome.storage?.local) {
-  chrome.storage.local.get('downloadImages', (data) => {
-    if (data.downloadImages !== undefined) {
-      downloadImagesEl.checked = data.downloadImages;
-    }
+  chrome.storage.local.get(['downloadImages', 'fontOverride'], (data) => {
+    if (data.downloadImages !== undefined) downloadImagesEl.checked = data.downloadImages;
+    if (data.fontOverride !== undefined) fontOverrideEl.checked = data.fontOverride;
   });
   downloadImagesEl.addEventListener('change', () => {
     chrome.storage.local.set({ downloadImages: downloadImagesEl.checked });
+  });
+  fontOverrideEl.addEventListener('change', () => {
+    chrome.storage.local.set({ fontOverride: fontOverrideEl.checked });
   });
 }
 
@@ -119,21 +122,24 @@ captureBtn.addEventListener('click', async () => {
 
     // Step 2: Pre-process page
     setStatus('预处理页面元素...', 'capturing');
+    const fontOverride = fontOverrideEl.checked;
     await chrome.scripting.executeScript({
       target: { tabId: tab.id },
-      func: (replacements) => {
+      func: (replacements, fontOverride) => {
         window.__capturedOriginals = [];
         const origPush = (type, el, data) => window.__capturedOriginals.push({ type, el, ...data });
 
         // --- Font override ---
-        const fontCss = document.createElement('style');
-        fontCss.id = '__capture_font_override';
-        fontCss.textContent = `
-          *, *::before, *::after {
-            font-family: 'PingFang SC' !important;
-          }
-        `;
-        document.head.appendChild(fontCss);
+        if (fontOverride) {
+          const fontCss = document.createElement('style');
+          fontCss.id = '__capture_font_override';
+          fontCss.textContent = `
+            *, *::before, *::after {
+              font-family: 'PingFang SC' !important;
+            }
+          `;
+          document.head.appendChild(fontCss);
+        }
 
         // --- Replace <img> src ---
         document.querySelectorAll('img').forEach(img => {
@@ -320,7 +326,7 @@ captureBtn.addEventListener('click', async () => {
           if (fo) fo.remove();
         }, 30000);
       },
-      args: [replacements]
+      args: [replacements, fontOverride]
     });
 
     // Step 2.5: Inject console signature into page
