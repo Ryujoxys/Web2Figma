@@ -234,12 +234,14 @@ captureBtn.addEventListener('click', async () => {
           try {
             const dataUrl = canvas.toDataURL('image/png');
             if (dataUrl && dataUrl !== 'data:,') {
+              const rect = canvas.getBoundingClientRect();
               const img = document.createElement('img');
               img.src = dataUrl;
-              img.width = canvas.width;
-              img.height = canvas.height;
               img.style.cssText = canvas.style.cssText;
               img.className = canvas.className;
+              // Match the on-screen display size (not intrinsic px) to avoid layout shift
+              img.style.width = rect.width + 'px';
+              img.style.height = rect.height + 'px';
               img.setAttribute('data-capture-inserted', '');
               origPush('canvas', canvas, { display: canvas.style.display });
               canvas.style.display = 'none';
@@ -257,12 +259,14 @@ captureBtn.addEventListener('click', async () => {
             cvs.getContext('2d').drawImage(video, 0, 0);
             const dataUrl = cvs.toDataURL('image/png');
             if (dataUrl && dataUrl !== 'data:,') {
+              const rect = video.getBoundingClientRect();
               const img = document.createElement('img');
               img.src = dataUrl;
               img.style.cssText = video.style.cssText;
               img.className = video.className;
-              img.width = cvs.width;
-              img.height = cvs.height;
+              // Match the on-screen display size to avoid layout shift
+              img.style.width = rect.width + 'px';
+              img.style.height = rect.height + 'px';
               img.setAttribute('data-capture-inserted', '');
               origPush('video', video, { display: video.style.display });
               video.style.display = 'none';
@@ -309,10 +313,11 @@ captureBtn.addEventListener('click', async () => {
           const wrapper = document.createElement('div');
           wrapper.setAttribute('data-capture-inserted', '');
           wrapper.setAttribute('data-icon-placeholder', name);
+          // Exact original box + border-box so the 1px border/padding never
+          // expands the footprint -> no reflow / layout shift
           wrapper.style.cssText = `
             display:inline-flex;align-items:center;justify-content:center;
             width:${rect.width}px;height:${rect.height}px;
-            min-width:16px;min-height:16px;
             background:#f0f0f0;border:1px dashed #ccc;border-radius:3px;
             color:#999;font-size:${Math.min(10, rect.width * 0.4)}px;
             line-height:1;text-align:center;overflow:hidden;
@@ -343,6 +348,8 @@ captureBtn.addEventListener('click', async () => {
           delete window.__capturedOriginals;
           const fo = document.getElementById('__capture_font_override');
           if (fo) fo.remove();
+          const fh = document.getElementById('__figma_capture_toolbar_host__');
+          if (fh) fh.remove();
         }, 30000);
       },
       args: [replacements, fontOverride]
@@ -381,13 +388,33 @@ captureBtn.addEventListener('click', async () => {
       world: 'MAIN',
       func: async () => {
         if (!window.figma?.captureForDesign) return;
-        try {
-          await window.figma.captureForDesign({ selector: 'body', delayMs: 500 });
-        } catch (e) {}
+        // The capture's returned promise only resolves when the user dismisses
+        // its success popup (the "X"). Instead, resolve as soon as the data is
+        // actually written to the clipboard, so we never hang waiting on a click.
+        await new Promise(resolve => {
+          let settled = false;
+          const orig = navigator.clipboard.write.bind(navigator.clipboard);
+          const finish = () => {
+            if (settled) return;
+            settled = true;
+            navigator.clipboard.write = orig;
+            resolve();
+          };
+          navigator.clipboard.write = async (...args) => {
+            try { return await orig(...args); }
+            finally { setTimeout(finish, 150); }
+          };
+          // Fire the capture but don't await it (it blocks until popup dismissal)
+          Promise.resolve(
+            window.figma.captureForDesign({ selector: 'body', delayMs: 500 })
+          ).catch(() => {});
+          // Fallback if clipboard.write is never reached
+          setTimeout(finish, 8000);
+        });
       }
     });
 
-    await new Promise(r => setTimeout(r, 2000));
+    await new Promise(r => setTimeout(r, 300));
 
     // Step 5: Restore
     setStatus('恢复页面...', 'capturing');
@@ -416,6 +443,9 @@ captureBtn.addEventListener('click', async () => {
         delete window.__capturedOriginals;
         const fo = document.getElementById('__capture_font_override');
         if (fo) fo.remove();
+        // Auto-dismiss Figma capture's own success/toolbar overlay
+        const fh = document.getElementById('__figma_capture_toolbar_host__');
+        if (fh) fh.remove();
       }
     });
 
