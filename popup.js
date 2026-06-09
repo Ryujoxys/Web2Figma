@@ -11,6 +11,10 @@ console.log(
   'color:#888;'
 );
 const statusEl = document.getElementById('status');
+const statusTextEl = document.getElementById('statusText');
+const btnTextEl = document.getElementById('btnText');
+const progressEl = document.getElementById('progress');
+const progressBarEl = document.getElementById('progressBar');
 const downloadImagesEl = document.getElementById('downloadImages');
 const fontOverrideEl = document.getElementById('fontOverride');
 
@@ -29,8 +33,18 @@ if (chrome.storage?.local) {
 }
 
 function setStatus(text, type = '') {
-  statusEl.textContent = text;
+  statusTextEl.textContent = text;
   statusEl.className = 'status ' + type;
+}
+
+function setProgress(percent) {
+  if (percent === null) {
+    progressEl.classList.remove('show');
+    progressBarEl.style.width = '0%';
+  } else {
+    progressEl.classList.add('show');
+    progressBarEl.style.width = Math.max(0, Math.min(100, percent)) + '%';
+  }
 }
 
 // #9 - Add timeout to image fetch
@@ -55,6 +69,8 @@ async function fetchImageAsDataUrl(url, timeoutMs = 10000) {
 
 captureBtn.addEventListener('click', async () => {
   captureBtn.disabled = true;
+  captureBtn.classList.add('loading');
+  btnTextEl.textContent = '捕获中…';
   setStatus('准备中...', 'capturing');
 
   try {
@@ -62,7 +78,7 @@ captureBtn.addEventListener('click', async () => {
 
     if (tab.url.startsWith('chrome://') || tab.url.startsWith('chrome-extension://') || tab.url.startsWith('about:')) {
       setStatus('无法在浏览器内置页面使用', 'error');
-      captureBtn.disabled = false;
+      resetButton();
       return;
     }
 
@@ -112,13 +128,16 @@ captureBtn.addEventListener('click', async () => {
         for (let i = 0; i < images.length; i += batchSize) {
           const batch = images.slice(i, i + batchSize);
           const done = Math.min(i + batchSize, images.length);
-          // #5 - Show percentage
-          setStatus(`下载图片 ${done}/${images.length} (${Math.round(done / images.length * 100)}%)`, 'capturing');
+          // #5 - Show percentage + progress bar
+          setStatus(`下载图片 ${done}/${images.length}`, 'capturing');
+          setProgress(done / images.length * 100);
           const results = await Promise.all(batch.map(src => fetchImageAsDataUrl(src).then(d => ({ src, dataUrl: d }))));
           replacements.push(...results.filter(r => r.dataUrl));
         }
       }
     }
+
+    setProgress(null);
 
     // Step 2: Pre-process page
     setStatus('预处理页面元素...', 'capturing');
@@ -400,11 +419,20 @@ captureBtn.addEventListener('click', async () => {
       }
     });
 
-    setStatus('捕获完成! 数据已复制到剪贴板。', 'done');
+    setStatus('捕获完成！数据已复制到剪贴板', 'done');
+    btnTextEl.textContent = '完成 ✓';
+    captureBtn.classList.remove('loading');
     setTimeout(() => window.close(), 2000);
 
   } catch (err) {
     setStatus('错误: ' + err.message, 'error');
-    captureBtn.disabled = false;
+    resetButton();
   }
 });
+
+function resetButton() {
+  captureBtn.disabled = false;
+  captureBtn.classList.remove('loading');
+  btnTextEl.textContent = '捕获页面';
+  setProgress(null);
+}

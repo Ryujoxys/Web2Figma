@@ -3,54 +3,219 @@
 <head>
 <meta charset="UTF-8">
 <style>
+  :root {
+    --bg: #1a1a28;
+    --surface: #232336;
+    --surface-2: #2c2c42;
+    --border: #34344e;
+    --text: #e8e8f0;
+    --text-dim: #9a9ab0;
+    --text-faint: #6a6a82;
+    --accent: #e94560;
+    --accent-hover: #ff5a76;
+    --green: #2ecc71;
+    --amber: #f39c12;
+    --red: #e74c3c;
+  }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
-    width: 300px;
+    width: 320px;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    padding: 20px;
-    background: #1e1e2e;
-    color: #e0e0e0;
+    background: var(--bg);
+    color: var(--text);
+    padding: 18px;
+    -webkit-font-smoothing: antialiased;
   }
-  h1 { font-size: 15px; font-weight: 600; margin-bottom: 16px; color: #fff; }
-  .status {
-    font-size: 13px;
-    padding: 10px 14px;
-    border-radius: 8px;
-    margin-bottom: 14px;
-    background: #16213e;
-    color: #888;
-    line-height: 1.5;
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
   }
-  .status.capturing { color: #f39c12; }
-  .status.done { color: #2ecc71; }
-  .status.error { color: #e74c3c; }
-  .btn {
-    display: block;
-    width: 100%;
-    padding: 12px;
-    border: none;
-    border-radius: 8px;
-    font-size: 14px;
+  .header img {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+  }
+  .header .title { font-size: 16px; font-weight: 700; letter-spacing: 0.2px; }
+  .header .ver {
+    margin-left: auto;
+    font-size: 10px;
     font-weight: 600;
-    cursor: pointer;
-    background: #e94560;
-    color: #fff;
-    transition: opacity 0.2s;
+    color: var(--text-dim);
+    background: var(--surface-2);
+    padding: 3px 8px;
+    border-radius: 999px;
   }
-  .btn:hover { opacity: 0.85; }
-  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-  .option { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #aaa; margin-bottom: 12px; cursor: pointer; }
-  .option input { accent-color: #e94560; }
-  .info { font-size: 11px; color: #555; margin-top: 12px; text-align: center; }
+
+  /* Status card */
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 13px;
+    line-height: 1.45;
+    padding: 11px 13px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    transition: color 0.25s, border-color 0.25s, background 0.25s;
+  }
+  .status .dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .status.capturing { color: var(--amber); border-color: rgba(243,156,18,0.35); }
+  .status.capturing .dot { animation: pulse 1s ease-in-out infinite; }
+  .status.done { color: var(--green); border-color: rgba(46,204,113,0.35); background: rgba(46,204,113,0.08); }
+  .status.error { color: var(--red); border-color: rgba(231,76,60,0.35); background: rgba(231,76,60,0.08); }
+  @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.7); } }
+
+  /* Progress bar */
+  .progress {
+    height: 5px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    overflow: hidden;
+    margin: -6px 0 14px;
+    opacity: 0;
+    max-height: 0;
+    transition: opacity 0.25s, max-height 0.25s, margin 0.25s;
+  }
+  .progress.show { opacity: 1; max-height: 5px; margin: -6px 0 14px; }
+  .progress .bar {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-hover));
+    transition: width 0.2s ease;
+  }
+
+  /* Options */
+  .options { display: flex; flex-direction: column; gap: 4px; margin-bottom: 16px; }
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .option:hover { background: var(--surface); }
+  .option .text { flex: 1; min-width: 0; }
+  .option .label { font-size: 13px; font-weight: 500; color: var(--text); }
+  .option .desc { font-size: 11px; color: var(--text-faint); margin-top: 2px; }
+
+  /* Toggle switch */
+  .option input { display: none; }
+  .switch {
+    flex: none;
+    position: relative;
+    width: 38px;
+    height: 22px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    transition: background 0.2s;
+  }
+  .switch::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.2s;
+  }
+  .option input:checked + .switch { background: var(--accent); }
+  .option input:checked + .switch::after { transform: translateX(16px); }
+
+  /* Button */
+  .btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    color: #fff;
+    background: var(--accent);
+    transition: background 0.18s, opacity 0.18s, transform 0.08s;
+  }
+  .btn:hover:not(:disabled) { background: var(--accent-hover); }
+  .btn:active:not(:disabled) { transform: scale(0.985); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn .spinner {
+    width: 15px;
+    height: 15px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: none;
+  }
+  .btn.loading .spinner { display: block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .info {
+    font-size: 11px;
+    color: var(--text-faint);
+    margin-top: 13px;
+    text-align: center;
+    line-height: 1.4;
+  }
 </style>
 </head>
 <body>
-  <h1>Web2Figma</h1>
-  <div id="status" class="status">点击按钮捕获当前页面到剪贴板</div>
-  <label class="option"><input type="checkbox" id="downloadImages" checked>下载图片（关闭可加速）</label>
-  <label class="option"><input type="checkbox" id="fontOverride">字体替换为苹方（关闭保留原字体）</label>
-  <button id="captureBtn" class="btn">捕获页面</button>
+  <div class="header">
+    <img src="icons/figma.png" alt="">
+    <span class="title">Web2Figma</span>
+    <span class="ver">v1.4.0</span>
+  </div>
+
+  <div id="status" class="status"><span class="dot"></span><span id="statusText">点击下方按钮捕获当前页面</span></div>
+  <div id="progress" class="progress"><div id="progressBar" class="bar"></div></div>
+
+  <div class="options">
+    <label class="option">
+      <input type="checkbox" id="downloadImages" checked>
+      <span class="switch"></span>
+      <span class="text">
+        <span class="label">下载图片</span>
+        <span class="desc">关闭可显著加速捕获</span>
+      </span>
+    </label>
+    <label class="option">
+      <input type="checkbox" id="fontOverride">
+      <span class="switch"></span>
+      <span class="text">
+        <span class="label">字体替换为苹方</span>
+        <span class="desc">关闭则保留网页原字体</span>
+      </span>
+    </label>
+  </div>
+
+  <button id="captureBtn" class="btn">
+    <span class="spinner"></span>
+    <span id="btnText">捕获页面</span>
+  </button>
   <div class="info">捕获后自动复制到剪贴板，可直接粘贴到 Figma</div>
+
   <script src="popup.js"></script>
 </body>
 </html>
