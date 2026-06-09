@@ -160,6 +160,13 @@
   .btn:hover:not(:disabled) { background: var(--accent-hover); }
   .btn:active:not(:disabled) { transform: scale(0.985); }
   .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn.secondary {
+    background: var(--surface-2);
+    color: var(--text);
+    margin-top: 8px;
+    font-weight: 600;
+  }
+  .btn.secondary:hover:not(:disabled) { background: var(--border); }
   .btn .spinner {
     width: 15px;
     height: 15px;
@@ -214,8 +221,9 @@
     <span class="spinner"></span>
     <span id="btnText">捕获页面</span>
   </button>
+  <button id="pickBtn" class="btn secondary">🎯 选择元素捕获</button>
   <div class="info">捕获后自动复制到剪贴板，可直接粘贴到 Figma</div>
 
-  <script src="popup.js"></script>
+  <script type="module" src="popup.js"></script>
 </body>
 </html>
